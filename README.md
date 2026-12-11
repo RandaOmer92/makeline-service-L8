@@ -299,3 +299,19 @@ db.orders.find()
 # get completed orders
 db.orders.findOne({status: 1})
 ```
+
+## Best Buy Cloud Store configuration (CST8915 Final Project)
+
+In the Best Buy deployment, makeline-service uses Azure managed services instead of the in-cluster RabbitMQ and MongoDB. No code change was needed; only the settings below changed. Values come from the Kubernetes ConfigMap `bestbuy-config` and Secrets.
+
+| Variable | Value | Source |
+| --- | --- | --- |
+| `ORDER_QUEUE_URI` | `amqps://<namespace>.servicebus.windows.net` | ConfigMap |
+| `ORDER_QUEUE_NAME` | `orders` | ConfigMap |
+| `ORDER_QUEUE_USERNAME` | `listener` (Service Bus SAS policy with Listen only) | ConfigMap |
+| `ORDER_QUEUE_PASSWORD` | primary key of the `listener` policy | Secret `servicebus-secret` |
+| `ORDER_DB_URI` | Azure Cosmos DB for MongoDB primary connection string | Secret `cosmosdb-secret` |
+| `ORDER_DB_NAME` | `orderdb` | ConfigMap |
+| `ORDER_DB_COLLECTION_NAME` | `orders` | ConfigMap |
+
+`ORDER_DB_USERNAME`, `ORDER_DB_PASSWORD` and `ORDER_DB_API` are left unset: the Cosmos DB connection string already contains the login, and the MongoDB API is the default.
